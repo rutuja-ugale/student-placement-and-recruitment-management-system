@@ -1,0 +1,32 @@
+{
+  "name": "student-placement-and-recruitment-management-system",
+  "version": "1.0.0",
+  "description": "A full-stack Student Placement and Recruitment Management System developed during my internship at NexaNova ProTech using Node.js, Express.js, MySQL, HTML, CSS, and JavaScript.",
+  "main": "app.js",
+  "scripts": {
+     "start": "node app.js",
+    "dev": "nodemon app.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "bcrypt": "^6.0.0",
+    "connect-flash": "^0.1.1",
+    "cookie-parser": "^1.4.7",
+    "dotenv": "^17.4.2",
+    "ejs": "^6.0.1",
+    "express": "^5.2.1",
+    "express-session": "^1.19.0",
+    "express-validator": "^7.3.2",
+    "method-override": "^3.0.0",
+    "morgan": "^1.11.0",
+    "multer": "^2.2.0",
+    "mysql2": "^3.23.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14"
+  }
+}

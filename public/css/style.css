@@ -1,0 +1,41 @@
+body{
+    font-family: Arial, Helvetica, sans-serif;
+    background:#f8f9fa;
+}
+
+.hero img{
+    max-width:100%;
+}
+
+.card{
+    transition:.3s;
+    border:none;
+}
+
+.card:hover{
+    transform:translateY(-8px);
+}
+
+.company-logo{
+    width: 120px;
+    height: 70px;
+    object-fit: contain;
+    transition: 0.3s;
+}
+
+.company-logo:hover{
+    transform: scale(1.1);
+}
+
+footer{
+    margin-top:0;
+}
+
+section{
+    padding-top:70px;
+    padding-bottom:70px;
+}
+
+h1,h2,h3{
+    font-weight:700;
+}
