@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        body {
+            background: #f4f6f9;
+        }
+
+        .sidebar {
+            width: 250px;
+            height: 100vh;
+            background: #0d6efd;
+            position: fixed;
+            color: white;
+        }
+
+        .sidebar h3 {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .sidebar a {
+            display: block;
+            color: white;
+            text-decoration: none;
+            padding: 15px 25px;
+        }
+
+        .sidebar a:hover {
+            background: #084298;
+        }
+
+        .main {
+            margin-left: 250px;
+        }
+
+        .navbar {
+            background: white;
+        }
+
+        .card {
+            border: none;
+            border-radius: 12px;
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <!-- Sidebar -->
+
+    <div class="sidebar">
+
+        <h3>Admin Panel</h3>
+
+        <a href="/admin/dashboard">Dashboard</a>
+        <a href="/admin/students">Students</a>
+        <a href="/admin/companies">Companies</a>
+        <a href="/admin/jobs">Jobs</a>
+        <a href="/admin/applications">Applications</a>
+        <a href="/admin/interviews">Interviews</a>
+        <a href="/admin/placements">Placements</a>
+
+    </div>
+
+    <!-- Main -->
+
+    <div class="main">
+
+        <nav class="navbar shadow-sm p-3">
+
+            <div class="container-fluid">
+
+                <h4>Dashboard</h4>
+
+            </div>
+
+        </nav>
+
+        <div class="container mt-4">
+
+            <div class="row g-4">
+
+                <div class="col-md-4">
+
+                    <div class="card shadow p-4 text-center">
+
+                        <h5>Total Students</h5>
+
+                        <h2>
+                            <%= dashboardData.students %>
+                        </h2>
+
+                    </div>
+
+                </div>
+
+                <div class="col-md-4">
+
+                    <div class="card shadow p-4 text-center">
+
+                        <h5>Total Companies</h5>
+
+                        <h2>
+                            <%= dashboardData.companies %>
+                        </h2>
+
+                    </div>
+
+                </div>
+
+                <div class="col-md-4">
+
+                    <div class="card shadow p-4 text-center">
+
+                        <h5>Total Jobs</h5>
+
+                        <h2>
+                            <%= dashboardData.jobs %>
+                        </h2>
+
+                    </div>
+
+                </div>
+
+                <div class="col-md-4">
+
+                    <div class="card shadow p-4 text-center">
+
+                        <h5>Total Applications</h5>
+
+                        <h2>
+                            <%= dashboardData.applications %>
+                        </h2>
+
+                    </div>
+
+                </div>
+
+                <div class="col-md-4">
+
+                    <div class="card shadow p-4 text-center">
+
+                        <h5>Total Interviews</h5>
+
+                        <h2>
+                            <%= dashboardData.interviews %>
+                        </h2>
+
+                    </div>
+
+                </div>
+
+                <div class="col-md-4">
+
+                    <div class="card shadow p-4 text-center">
+
+                        <h5>Total Placements</h5>
+
+                        <h2>
+                            <%= dashboardData.placements %>
+                        </h2>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</body>
+
+</html>

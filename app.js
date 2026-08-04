@@ -2,6 +2,7 @@ const express = require("express");
 const path = require("path");
 const db = require("./config/db");
 const authRoutes = require("./routes/authRoutes");
+const adminRoutes = require("./routes/adminRoutes");
 const app = express();
 const PORT = 3000;
 
@@ -9,6 +10,7 @@ const PORT = 3000;
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 app.use("/", authRoutes);
+app.use("/admin", adminRoutes);
 
 // View Engine
 app.set("view engine", "ejs");
