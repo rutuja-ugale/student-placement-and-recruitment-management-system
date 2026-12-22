@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center mt-5">
+    <div class="col-md-4 card p-4 shadow-sm">
+        <h4 class="mb-3 text-center">Portal Login</h4>
+        <form method="POST">
+            <div class="mb-3">
+                <label class="form-label">Email Address</label>
+                <input type="email" name="email" class="form-control" required>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Password</label>
+                <input type="password" name="password" class="form-control" required>
+            </div>
+            <button class="btn btn-primary w-100">Login</button>
+        </form>
+        <hr>
+        <p class="text-center mb-1">New Student? <a href="{{ url_for('register') }}">Register Here</a></p>
+        <small class="text-muted text-center d-block">Default Admin: admin@college.edu / admin123</small>
+    </div>
+</div>
+{% endblock %}

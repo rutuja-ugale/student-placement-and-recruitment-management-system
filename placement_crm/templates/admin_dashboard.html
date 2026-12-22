@@ -1,0 +1,195 @@
+{% extends "base.html" %}
+{% block content %}
+<!-- Task 3A: Real-Time Analytics Dashboard -->
+<div class="row g-2 mb-4 text-center">
+    <div class="col"><div class="card p-2 shadow-sm"><small>Total Students</small><h5>{{ stats.total_students }}</h5></div></div>
+    <div class="col"><div class="card p-2 shadow-sm"><small>Approved Students</small><h5>{{ stats.approved_students }}</h5></div></div>
+    <div class="col"><div class="card p-2 shadow-sm"><small>Pending Approvals</small><h5 class="text-warning">{{ stats.pending_approvals }}</h5></div></div>
+    <div class="col"><div class="card p-2 shadow-sm"><small>Placement Active</small><h5>{{ stats.placement_registered }}</h5></div></div>
+    <div class="col"><div class="card p-2 shadow-sm"><small>Companies</small><h5>{{ stats.total_companies }}</h5></div></div>
+    <div class="col"><div class="card p-2 shadow-sm"><small>Job Openings</small><h5>{{ stats.total_jobs }}</h5></div></div>
+    <div class="col"><div class="card p-2 shadow-sm"><small>Applications</small><h5>{{ stats.total_applications }}</h5></div></div>
+    <div class="col"><div class="card p-2 shadow-sm"><small>Selected</small><h5>{{ stats.total_selected }}</h5></div></div>
+    <div class="col"><div class="card p-2 bg-success text-white shadow-sm"><small>Placement %</small><h5>{{ stats.placement_pct }}%</h5></div></div>
+</div>
+
+<!-- Task 3B: Student & Placement Approval Workflow -->
+<div class="card p-3 mb-4 shadow-sm">
+    <h5>Student & Placement Registration Approvals</h5>
+    <div class="table-responsive">
+        <table class="table table-sm align-middle">
+            <thead class="table-light"><tr><th>Reg No</th><th>Name</th><th>Course & CGPA</th><th>Resume</th><th>Account Status</th><th>Placement Status</th><th>Actions</th></tr></thead>
+            <tbody>
+            {% for s in students %}
+                <tr>
+                    <td>{{ s.reg_number }}</td>
+                    <td>{{ s.full_name }}<br><small class="text-muted">{{ s.email }}</small></td>
+                    <td>{{ s.course }} ({{ s.cgpa }})</td>
+                    <td>{% if s.resume_path %}<a href="{{ url_for('download_resume', filename=s.resume_path) }}" target="_blank">PDF</a>{% else %}-{% endif %}</td>
+                    <td>{{ s.reg_status }}</td>
+                    <td>{{ s.placement_status }}</td>
+                    <td class="d-flex gap-1">
+                        {% if s.reg_status == 'Pending' %}
+                            <form method="POST" action="{{ url_for('approve_student', student_id=s.student_id, action='approve_reg') }}">
+                                <button class="btn btn-sm btn-success">Approve Reg</button>
+                            </form>
+                            <form method="POST" action="{{ url_for('approve_student', student_id=s.student_id, action='reject_reg') }}" class="d-flex gap-1">
+                                <input name="remarks" class="form-control form-control-sm" placeholder="Reason" style="width:110px">
+                                <button class="btn btn-sm btn-danger">Reject</button>
+                            </form>
+                        {% endif %}
+                        {% if s.placement_status == 'Pending' %}
+                            <form method="POST" action="{{ url_for('approve_student', student_id=s.student_id, action='approve_placement') }}">
+                                <button class="btn btn-sm btn-primary">Approve Placement</button>
+                            </form>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Task 4: Company & Job Opening Management -->
+<div class="row g-3 mb-4">
+    <div class="col-md-6">
+        <div class="card p-3 shadow-sm h-100">
+            <h5>Company Management Module</h5>
+            <form method="POST" action="{{ url_for('add_company') }}" class="row g-2 mb-3">
+                <div class="col-4"><input name="company_code" class="form-control form-control-sm" placeholder="Code (CMP01)" required></div>
+                <div class="col-8"><input name="company_name" class="form-control form-control-sm" placeholder="Company Name" required></div>
+                <div class="col-6"><input name="industry" class="form-control form-control-sm" placeholder="Industry (IT / FinTech)"></div>
+                <div class="col-6"><input name="location" class="form-control form-control-sm" placeholder="Head Office / Location"></div>
+                <div class="col-4"><input name="hr_name" class="form-control form-control-sm" placeholder="HR Name"></div>
+                <div class="col-4"><input name="contact_email" class="form-control form-control-sm" placeholder="HR Email"></div>
+                <div class="col-4"><input name="contact_phone" class="form-control form-control-sm" placeholder="HR Phone"></div>
+                <div class="col-8"><input name="website" class="form-control form-control-sm" placeholder="Company Website"></div>
+                <div class="col-4"><button class="btn btn-primary btn-sm w-100">Add Company</button></div>
+            </form>
+            <table class="table table-sm table-bordered mb-0">
+                <thead><tr><th>Code</th><th>Name</th><th>Location</th><th>Status</th><th>Toggle</th></tr></thead>
+                <tbody>
+                {% for c in companies %}
+                    <tr>
+                        <td>{{ c.company_code }}</td><td>{{ c.company_name }}</td><td>{{ c.location }}</td><td>{{ c.status }}</td>
+                        <td>
+                            <form method="POST" action="{{ url_for('toggle_company', company_id=c.company_id) }}">
+                                <button class="btn btn-xs btn-outline-secondary btn-sm">Switch</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card p-3 shadow-sm h-100">
+            <h5>Job Opening Module</h5>
+            <form method="POST" action="{{ url_for('add_job') }}" class="row g-2 mb-3">
+                <div class="col-6">
+                    <select name="company_id" class="form-select form-select-sm" required>
+                        <option value="">Select Company...</option>
+                        {% for c in companies %}<option value="{{ c.company_id }}">{{ c.company_name }}</option>{% endfor %}
+                    </select>
+                </div>
+                <div class="col-6"><input name="job_code" class="form-control form-control-sm" placeholder="Job Code (JOB01)" required></div>
+                <div class="col-6"><input name="role_title" class="form-control form-control-sm" placeholder="Role Title" required></div>
+                <div class="col-6"><input type="number" step="0.1" name="package_lpa" class="form-control form-control-sm" placeholder="Package (LPA)" required></div>
+                <div class="col-6"><input name="location" class="form-control form-control-sm" placeholder="Job Location" required></div>
+                <div class="col-6"><input type="number" step="0.01" name="min_cgpa" class="form-control form-control-sm" placeholder="Min CGPA" required></div>
+                <div class="col-6"><input name="required_skills" class="form-control form-control-sm" placeholder="Skills (Python, SQL)"></div>
+                <div class="col-3"><input type="number" step="0.1" name="min_experience" value="0" class="form-control form-control-sm" placeholder="Min Exp"></div>
+                <div class="col-3"><input type="number" name="vacancies" value="1" class="form-control form-control-sm" placeholder="Vacancies"></div>
+                <div class="col-6"><input type="date" name="deadline" class="form-control form-control-sm" required></div>
+                <div class="col-6"><button class="btn btn-success btn-sm w-100">Publish Job Opening</button></div>
+            </form>
+            <table class="table table-sm table-bordered mb-0">
+                <thead><tr><th>Code</th><th>Company</th><th>Role</th><th>Package</th><th>Min CGPA</th></tr></thead>
+                <tbody>
+                {% for j in jobs %}
+                    <tr><td>{{ j.job_code }}</td><td>{{ j.company_name }}</td><td>{{ j.role_title }}</td><td>{{ j.package_lpa }} LPA</td><td>{{ j.min_cgpa }}</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Task 3C & Task 5: Application Management, Excel Export & Interview Scheduling -->
+<div class="card p-3 mb-4 shadow-sm">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="mb-0">Job Application Management & Interview Scheduling</h5>
+        <a href="{{ url_for('export_applications') }}" class="btn btn-outline-success btn-sm">Export Applications to Excel (CSV)</a>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-bordered table-sm align-middle">
+            <thead class="table-light"><tr><th>Student</th><th>Company & Role</th><th>Project Note</th><th>Status</th><th>Update Status</th><th>Schedule Interview Round</th></tr></thead>
+            <tbody>
+            {% for a in applications %}
+                <tr>
+                    <td>{{ a.full_name }} ({{ a.reg_number }})<br><small>CGPA: {{ a.cgpa }}</small></td>
+                    <td>{{ a.company_name }} - {{ a.role_title }}</td>
+                    <td><small>{{ a.project_summary }}</small></td>
+                    <td><span class="badge bg-secondary">{{ a.app_status }}</span></td>
+                    <td>
+                        <form method="POST" action="{{ url_for('update_application_status', app_id=a.application_id) }}" class="d-flex gap-1">
+                            <select name="app_status" class="form-select form-select-sm">
+                                <option>Under Review</option><option>Shortlisted</option><option>Selected</option><option>Rejected</option>
+                            </select>
+                            <button class="btn btn-sm btn-dark">Save</button>
+                        </form>
+                    </td>
+                    <td>
+                        <form method="POST" action="{{ url_for('schedule_interview') }}" class="d-flex gap-1">
+                            <input type="hidden" name="application_id" value="{{ a.application_id }}">
+                            <select name="round_name" class="form-select form-select-sm">
+                                <option>Aptitude Test</option><option>Technical Interview</option><option>HR Interview</option><option>Final Selection</option>
+                            </select>
+                            <input type="datetime-local" name="interview_date" class="form-control form-control-sm" required>
+                            <input name="location_or_link" class="form-control form-control-sm" placeholder="Room / Meet Link" required>
+                            <button class="btn btn-sm btn-primary">Schedule</button>
+                        </form>
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Task 5B: Interview Attendance & Feedback Records -->
+<div class="card p-3 shadow-sm">
+    <h5 class="mb-3">Interview Records & Feedback</h5>
+    <div class="table-responsive">
+        <table class="table table-sm table-bordered align-middle">
+            <thead class="table-light"><tr><th>Student</th><th>Company / Role</th><th>Round</th><th>Date & Location</th><th>Current Result</th><th>Update Attendance & Result</th></tr></thead>
+            <tbody>
+            {% for i in interviews %}
+                <tr>
+                    <td>{{ i.full_name }} ({{ i.reg_number }})</td>
+                    <td>{{ i.company_name }} - {{ i.role_title }}</td>
+                    <td>{{ i.round_name }}</td>
+                    <td>{{ i.interview_date }} ({{ i.location_or_link }})</td>
+                    <td>{{ i.attendance }} / <strong>{{ i.result }}</strong></td>
+                    <td>
+                        <form method="POST" action="{{ url_for('update_interview', interview_id=i.interview_id) }}" class="d-flex gap-1">
+                            <select name="attendance" class="form-select form-select-sm">
+                                <option>Scheduled</option><option>Attended</option><option>Absent</option>
+                            </select>
+                            <select name="result" class="form-select form-select-sm">
+                                <option>Pending</option><option>Pass</option><option>Fail</option>
+                            </select>
+                            <input name="feedback" value="{{ i.feedback or '' }}" class="form-control form-control-sm" placeholder="Remarks">
+                            <button class="btn btn-sm btn-success">Update</button>
+                        </form>
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

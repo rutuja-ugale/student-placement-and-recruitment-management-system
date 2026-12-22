@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+{% block content %}
+<!-- Top Summary Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card p-3 shadow-sm">
+            <small class="text-muted">Profile Completion</small>
+            <h4 class="mb-1">{{ completion }}%</h4>
+            <div class="progress" style="height: 6px;">
+                <div class="progress-bar bg-success" style="width: {{ completion }}%;"></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card p-3 shadow-sm">
+            <small class="text-muted">Account Verification</small>
+            <h4>{{ student.reg_status }}</h4>
+            {% if student.rejection_remarks %}<small class="text-danger">{{ student.rejection_remarks }}</small>{% endif %}
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card p-3 shadow-sm">
+            <small class="text-muted">Placement Phase Status</small>
+            <h5>{{ student.placement_status }}</h5>
+            <div class="d-flex gap-1 mt-1">
+                {% if student.placement_status in ['Not Registered', 'Opted Out'] %}
+                <form method="POST" action="{{ url_for('placement_phase_action', action='opt_in') }}">
+                    <button class="btn btn-sm btn-primary">Register for Placement</button>
+                </form>
+                {% elif student.placement_status == 'Approved' %}
+                <form method="POST" action="{{ url_for('placement_phase_action', action='opt_out') }}">
+                    <button class="btn btn-sm btn-outline-danger">Opt Out</button>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card p-3 shadow-sm">
+            <small class="text-muted">Total Applications</small>
+            <h4>{{ applications|length }}</h4>
+        </div>
+    </div>
+</div>
+
+<!-- Task 2A: Profile Enhancement & Resume Upload -->
+<div class="card p-3 mb-4 shadow-sm">
+    <h5 class="mb-3">Manage Placement Profile & Resume</h5>
+    <form method="POST" action="{{ url_for('update_profile') }}" enctype="multipart/form-data" class="row g-2">
+        <div class="col-md-2"><label class="small">Phone</label><input name="phone" value="{{ student.phone }}" class="form-control form-control-sm"></div>
+        <div class="col-md-2"><label class="small">CGPA</label><input type="number" step="0.01" name="cgpa" value="{{ student.cgpa }}" class="form-control form-control-sm"></div>
+        <div class="col-md-2"><label class="small">Experience (Yrs)</label><input type="number" step="0.1" name="experience_years" value="{{ student.experience_years }}" class="form-control form-control-sm"></div>
+        <div class="col-md-3"><label class="small">Preferred Location</label><input name="preferred_location" value="{{ student.preferred_location or '' }}" class="form-control form-control-sm" placeholder="Pune, Mumbai"></div>
+        <div class="col-md-3"><label class="small">Technical Skills</label><input name="skills" value="{{ student.skills or '' }}" class="form-control form-control-sm" placeholder="Python, SQL, React"></div>
+        <div class="col-md-3"><label class="small">Soft Skills</label><input name="soft_skills" value="{{ student.soft_skills or '' }}" class="form-control form-control-sm"></div>
+        <div class="col-md-3"><label class="small">Certifications</label><input name="certifications" value="{{ student.certifications or '' }}" class="form-control form-control-sm"></div>
+        <div class="col-md-3"><label class="small">LinkedIn URL</label><input name="linkedin_url" value="{{ student.linkedin_url or '' }}" class="form-control form-control-sm"></div>
+        <div class="col-md-3"><label class="small">GitHub URL</label><input name="github_url" value="{{ student.github_url or '' }}" class="form-control form-control-sm"></div>
+        <div class="col-md-4">
+            <label class="small">Upload Resume (PDF Only)</label>
+            <input type="file" name="resume" accept=".pdf" class="form-control form-control-sm">
+            {% if student.resume_path %}
+                <small><a href="{{ url_for('download_resume', filename=student.resume_path) }}" target="_blank">View Current Resume</a></small>
+            {% endif %}
+        </div>
+        <div class="col-md-2 d-flex align-items-end">
+            <button class="btn btn-dark btn-sm w-100">Save Profile</button>
+        </div>
+    </form>
+</div>
+
+<!-- Task 2B: Job Openings & Eligibility Check -->
+<div class="card p-3 mb-4 shadow-sm">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="mb-0">Job Openings & Automated Eligibility Check</h5>
+        <form method="GET" class="d-flex gap-2">
+            <input name="role" value="{{ request.args.get('role', '') }}" class="form-control form-control-sm" placeholder="Filter by role">
+            <input name="location" value="{{ request.args.get('location', '') }}" class="form-control form-control-sm" placeholder="Filter by location">
+            <button class="btn btn-sm btn-outline-primary">Filter</button>
+        </form>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-bordered align-middle table-sm">
+            <thead class="table-light">
+                <tr><th>Code</th><th>Company</th><th>Role & Location</th><th>Package</th><th>Min CGPA</th><th>Required Skills</th><th>Action</th></tr>
+            </thead>
+            <tbody>
+            {% for j in jobs %}
+                <tr>
+                    <td>{{ j.job_code }}</td>
+                    <td><strong>{{ j.company_name }}</strong></td>
+                    <td>{{ j.role_title }} <br><small class="text-muted">{{ j.location }}</small></td>
+                    <td>{{ j.package_lpa }} LPA</td>
+                    <td>{{ j.min_cgpa }}</td>
+                    <td>{{ j.required_skills }}</td>
+                    <td>
+                        {% if j.is_eligible %}
+                            <form method="POST" action="{{ url_for('apply_job', job_id=j.job_id) }}" class="d-flex gap-1">
+                                <select name="relocate" class="form-select form-select-sm" style="width:90px">
+                                    <option value="Yes">Relocate: Yes</option>
+                                    <option value="No">Relocate: No</option>
+                                </select>
+                                <input name="project_summary" class="form-control form-control-sm" placeholder="Relevant project..." required>
+                                <button class="btn btn-sm btn-success">Apply</button>
+                            </form>
+                        {% else %}
+                            <span class="badge bg-danger">{{ j.eligibility_msg }}</span>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Task 2C: My Applications & Interview Tracking -->
+<div class="card p-3 shadow-sm">
+    <h5 class="mb-3">My Applications & Interview Status</h5>
+    <div class="table-responsive">
+        <table class="table table-striped table-sm">
+            <thead><tr><th>Job Code</th><th>Company</th><th>Role</th><th>Applied Date</th><th>Status</th><th>Interview Round</th><th>Date & Location/Link</th></tr></thead>
+            <tbody>
+            {% for a in applications %}
+                <tr>
+                    <td>{{ a.job_code }}</td>
+                    <td>{{ a.company_name }}</td>
+                    <td>{{ a.role_title }}</td>
+                    <td>{{ a.applied_at.strftime('%Y-%m-%d') if a.applied_at else '' }}</td>
+                    <td><span class="badge bg-info text-dark">{{ a.app_status }}</span></td>
+                    <td>{{ a.round_name or '-' }}</td>
+                    <td>{{ a.interview_date or '-' }} {{ a.location_or_link or '' }}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
