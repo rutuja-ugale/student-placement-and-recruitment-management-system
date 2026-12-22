@@ -210,16 +210,28 @@
 </div>
 
 <!-- Chart.js Library & Scripts -->
-<!-- Chart.js Library & Scripts -->
-<script src="https://jsdelivr.net"></script>
+<div id="chart-data"
+     data-dept-labels='[{% for d in dept_stats %}"{{ d.dept }}"{% if not loop.last %},{% endif %}{% endfor %}]'
+     data-dept-counts='[{% for d in dept_stats %}{{ d.cnt }}{% if not loop.last %},{% endif %}{% endfor %}]'
+     data-status-labels='[{% for s in status_stats %}"{{ s.app_status }}"{% if not loop.last %},{% endif %}{% endfor %}]'
+     data-status-counts='[{% for s in status_stats %}{{ s.cnt }}{% if not loop.last %},{% endif %}{% endfor %}]'>
+</div>
+
+<script src="https://cloudflare.com"></script>
 <script>
+    const chartEl = document.getElementById('chart-data');
+    const deptLabels = JSON.parse(chartEl.dataset.deptLabels);
+    const deptData = JSON.parse(chartEl.dataset.deptCounts);
+    const statusLabels = JSON.parse(chartEl.dataset.statusLabels);
+    const statusData = JSON.parse(chartEl.dataset.statusCounts);
+
     new Chart(document.getElementById('deptChart'), {
         type: 'bar',
         data: {
-            labels: [{% for d in dept_stats %}"{{ d.dept }}",{% endfor %}],
+            labels: deptLabels,
             datasets: [{
                 label: 'Registered Students',
-                data: [{% for d in dept_stats %}{{ d.cnt }},{% endfor %}],
+                data: deptData,
                 backgroundColor: '#0d6efd'
             }]
         },
@@ -229,12 +241,13 @@
     new Chart(document.getElementById('statusChart'), {
         type: 'doughnut',
         data: {
-            labels: [{% for s in status_stats %}"{{ s.app_status }}",{% endfor %}],
+            labels: statusLabels,
             datasets: [{
-                data: [{% for s in status_stats %}{{ s.cnt }},{% endfor %}],
+                data: statusData,
                 backgroundColor: ['#6c757d', '#0dcaf0', '#ffc107', '#198754', '#dc3545']
             }]
         }
     });
 </script>
 {% endblock %}
+
