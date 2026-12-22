@@ -15,7 +15,7 @@ os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
 DB_CONFIG = {
     'host': 'localhost',
     'user': 'root',
-    'password': '',
+    'password': 'rutuja',
     'database': 'placement_crm'
 }
 
@@ -267,6 +267,12 @@ def admin_dashboard():
     stats['total_selected'] = cur.fetchone()['c']
     stats['placement_pct'] = round((stats['total_selected'] / stats['placement_registered'] * 100), 1) if stats['placement_registered'] else 0.0
 
+    # Graphical Analytics Data (Department-wise & Application Status-wise)
+    cur.execute("SELECT COALESCE(department, 'Other') AS dept, COUNT(*) AS cnt FROM students GROUP BY department")
+    dept_stats = cur.fetchall()
+    cur.execute("SELECT app_status, COUNT(*) AS cnt FROM applications GROUP BY app_status")
+    status_stats = cur.fetchall()
+
     cur.execute("SELECT s.*, u.email FROM students s JOIN users u ON s.user_id = u.user_id ORDER BY s.student_id DESC")
     students = cur.fetchall()
     cur.execute("SELECT * FROM companies ORDER BY company_id DESC")
@@ -295,7 +301,9 @@ def admin_dashboard():
 
     cur.close()
     conn.close()
-    return render_template('admin_dashboard.html', stats=stats, students=students, companies=companies, jobs=jobs, applications=applications, interviews=interviews)
+    return render_template('admin_dashboard.html', stats=stats, students=students, companies=companies,
+                           jobs=jobs, applications=applications, interviews=interviews,
+                           dept_stats=dept_stats, status_stats=status_stats)
 
 @app.route('/admin/student/<int:student_id>/<action>', methods=['POST'])
 def approve_student(student_id, action):

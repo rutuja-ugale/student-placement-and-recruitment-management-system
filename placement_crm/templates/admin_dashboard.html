@@ -13,6 +13,22 @@
     <div class="col"><div class="card p-2 bg-success text-white shadow-sm"><small>Placement %</small><h5>{{ stats.placement_pct }}%</h5></div></div>
 </div>
 
+<!-- Graphical Placement Statistics (4th Meeting Requirement) -->
+<div class="row g-3 mb-4">
+    <div class="col-md-6">
+        <div class="card p-3 shadow-sm h-100">
+            <h6>Department-wise Student Registration</h6>
+            <canvas id="deptChart" height="130"></canvas>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card p-3 shadow-sm h-100">
+            <h6>Application Status Breakdown</h6>
+            <canvas id="statusChart" height="130"></canvas>
+        </div>
+    </div>
+</div>
+
 <!-- Task 3B: Student & Placement Approval Workflow -->
 <div class="card p-3 mb-4 shadow-sm">
     <h5>Student & Placement Registration Approvals</h5>
@@ -192,4 +208,33 @@
         </table>
     </div>
 </div>
+
+<!-- Chart.js Library & Scripts -->
+<!-- Chart.js Library & Scripts -->
+<script src="https://jsdelivr.net"></script>
+<script>
+    new Chart(document.getElementById('deptChart'), {
+        type: 'bar',
+        data: {
+            labels: [{% for d in dept_stats %}"{{ d.dept }}",{% endfor %}],
+            datasets: [{
+                label: 'Registered Students',
+                data: [{% for d in dept_stats %}{{ d.cnt }},{% endfor %}],
+                backgroundColor: '#0d6efd'
+            }]
+        },
+        options: { scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } } }
+    });
+
+    new Chart(document.getElementById('statusChart'), {
+        type: 'doughnut',
+        data: {
+            labels: [{% for s in status_stats %}"{{ s.app_status }}",{% endfor %}],
+            datasets: [{
+                data: [{% for s in status_stats %}{{ s.cnt }},{% endfor %}],
+                backgroundColor: ['#6c757d', '#0dcaf0', '#ffc107', '#198754', '#dc3545']
+            }]
+        }
+    });
+</script>
 {% endblock %}
